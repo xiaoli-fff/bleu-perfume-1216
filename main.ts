@@ -1,8 +1,8 @@
-// A 30g gram-weighed Bleu-inspired perfume: 20% citrus-ginger-woods in alcohol, 14-day maceration, patch-test safety note.
+// Kitchen perfumery: a Bleu-inspired blend, every ingredient weighed.
 import { mkdirSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { resolve } from "node:path";
 
-const lines: string[] = [
+const blendLines = [
   "Bleu-inspired kitchen perfume, 30g batch (original blend from public notes).",
   "- 24.0g perfumer's alcohol (96%)",
   "- Top: 1.8g lemon, 1.2g grapefruit, 0.6g mint",
@@ -16,12 +16,14 @@ const lines: string[] = [
   "Safety: patch-test on the inner elbow and wait 24h; keep sprayed skin out of strong sun (citrus), away from eyes and flame.",
 ];
 
-function buildEntry(parts: string[]): string {
-  return parts.join("\n");
+function bottleBlend(rows: string[]): string {
+  const folder = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
+  mkdirSync(folder, { recursive: true });
+  const destination = resolve(folder, "entry.txt");
+  writeFileSync(destination, rows.join("\n") + "\n", "utf8");
+  return destination;
 }
 
-const entry = buildEntry(lines);
-const outDir = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
-mkdirSync(outDir, { recursive: true });
-writeFileSync(join(outDir, "entry.txt"), entry + "\n", "utf8");
-console.log(entry);
+const bottledTo = bottleBlend(blendLines);
+console.log(blendLines.join("\n"));
+console.error(`blend written to ${bottledTo}`);
